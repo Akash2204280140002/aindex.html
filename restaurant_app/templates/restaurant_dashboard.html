@@ -1,0 +1,62 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>{{ restaurant.name }} Dashboard</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 1.5rem; background: #f6f7fb; }
+    .box { background: #fff; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; }
+    table { width: 100%; border-collapse: collapse; background: #fff; }
+    th, td { border-bottom: 1px solid #ddd; padding: .6rem; text-align: left; }
+    input, select, button { margin: .2rem 0; padding: .45rem; }
+  </style>
+</head>
+<body>
+  <h2>{{ restaurant.name }} - Ordering & KOT Dashboard</h2>
+  <p>License: {% if restaurant.is_enabled %}<b style="color:green">ACTIVE</b>{% else %}<b style="color:#a30000">INACTIVE</b>{% endif %}</p>
+  <a href="{{ url_for('logout') }}">Logout</a>
+
+  <div class="box">
+    <h3>Create Order</h3>
+    <form method="post" action="{{ url_for('create_order', restaurant_id=restaurant.id) }}">
+      <input name="table_number" placeholder="Table #" required />
+      <input name="customer_name" placeholder="Customer name" required />
+      <input name="item_name" placeholder="Item" required />
+      <input type="number" min="1" name="quantity" value="1" required />
+      <button type="submit">Place Order</button>
+    </form>
+  </div>
+
+  <h3>Recent Orders</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th><th>Table</th><th>Customer</th><th>Item</th><th>Qty</th><th>Status</th><th>KOT Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for o in orders %}
+      <tr>
+        <td>{{ o.id }}</td>
+        <td>{{ o.table_number }}</td>
+        <td>{{ o.customer_name }}</td>
+        <td>{{ o.item_name }}</td>
+        <td>{{ o.quantity }}</td>
+        <td>{{ o.status }}</td>
+        <td>
+          <form method="post" action="{{ url_for('update_order_status', restaurant_id=restaurant.id, order_id=o.id) }}">
+            <select name="status">
+              {% for status in OrderStatus %}
+              <option value="{{ status.value }}" {% if o.status == status.value %}selected{% endif %}>{{ status.value }}</option>
+              {% endfor %}
+            </select>
+            <button type="submit">Update</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</body>
+</html>
