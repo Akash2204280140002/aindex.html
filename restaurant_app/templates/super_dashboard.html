@@ -1,0 +1,65 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Super Admin Dashboard</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 1.5rem; background: #f8faff; }
+    .top { display: flex; justify-content: space-between; align-items: center; }
+    table { width: 100%; border-collapse: collapse; background: #fff; }
+    th, td { border-bottom: 1px solid #ddd; padding: .6rem; text-align: left; }
+    .enabled { color: green; font-weight: bold; }
+    .disabled { color: #a30000; font-weight: bold; }
+    form { display: inline; }
+    button { padding: .4rem .6rem; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <h2>Super Admin Dashboard</h2>
+    <a href="{{ url_for('logout') }}">Logout</a>
+  </div>
+  <p>Manage all restaurants, licenses, and activation states.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Restaurant</th>
+        <th>Capacity</th>
+        <th>License End</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in restaurants %}
+      <tr>
+        <td>{{ r.id }}</td>
+        <td>{{ r.name }}</td>
+        <td>{{ r.seating_capacity }}</td>
+        <td>{{ r.license_end_date }}</td>
+        <td>
+          {% if r.is_enabled %}
+            <span class="enabled">ENABLED</span>
+          {% else %}
+            <span class="disabled">DISABLED</span>
+          {% endif %}
+          {% if r.license_end_date < today %} (expired){% endif %}
+        </td>
+        <td>
+          <form method="post" action="{{ url_for('toggle_license', restaurant_id=r.id) }}">
+            <button type="submit">Toggle</button>
+          </form>
+          <form method="post" action="{{ url_for('extend_license', restaurant_id=r.id) }}">
+            <input type="number" min="1" max="365" name="days" value="30" style="width:70px;" />
+            <button type="submit">Extend</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</body>
+</html>
